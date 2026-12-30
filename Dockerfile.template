@@ -1,0 +1,29 @@
+FROM python:3.13-slim
+
+RUN set -eux; \
+    groupadd -g 1000 satosa; \
+	useradd -m -g 1000 -u 1000 satosa; \
+    apt-get update; \
+	apt-get install -y --no-install-recommends \
+		libffi-dev \
+        libssl-dev  \
+        xmlsec1 \
+	; \
+	rm -rf /var/lib/apt/lists/*; \
+
+    pip install --no-cache-dir \
+        pysaml2==8.3.0 \
+        xmlsec==3.1.0 \
+        satosa==5.0.0 \
+    ; \
+    mkdir -p /etc/satosa; \
+    chown -R satosa:satosa /etc/satosa
+
+WORKDIR /etc/satosa
+COPY . /etc/satosa/
+COPY docker-entrypoint.sh /usr/local/bin/
+ENTRYPOINT ["docker-entrypoint.sh"]
+
+EXPOSE 8080
+USER satosa:satosa
+CMD ["gunicorn","-b0.0.0.0:8080","satosa.wsgi:app"]
