@@ -11,19 +11,21 @@ RUN set -eux; \
 	; \
 	rm -rf /var/lib/apt/lists/*; \
 
-    pip install --no-cache-dir \
+RUN pip install --no-cache-dir \
         pysaml2==8.3.0 \
         xmlsec==3.1.0 \
         satosa==5.0.0 \
     ; \
-    mkdir -p /etc/satosa; \
-    chown -R satosa:satosa /etc/satosa
-
+    
 WORKDIR /etc/satosa
-COPY . /etc/satosa/
-COPY docker-entrypoint.sh /usr/local/bin/
-ENTRYPOINT ["docker-entrypoint.sh"]
+
+COPY --chmod=755 docker-entrypoint.sh /usr/local/bin/
+COPY --chown=satosa:satosa . /etc/satosa/
 
 EXPOSE 8080
+
 USER satosa:satosa
-CMD ["gunicorn","-b0.0.0.0:8080","satosa.wsgi:app"]
+
+ENTRYPOINT ["docker-entrypoint.sh"]
+
+CMD ["gunicorn", "-b", "0.0.0.0:8080", "satosa.wsgi:app"]
